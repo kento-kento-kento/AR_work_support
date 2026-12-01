@@ -24,11 +24,13 @@ const experimentConditionText = document.getElementById("experiment-condition");
 const camera = document.getElementById("camera");
 const experimentCamera = document.getElementById("experiment-camera");
 const imageSection = document.getElementById("image-section");
-const captureButton = document.getElementById("capture-image");
 const imageArea = document.getElementById("image-area");
+const targetArrow = document.getElementById("target-arrow");
 
 let currentCondition = null;
 let cameraStream = null;
+let captureTimer = null;
+let isTargetSelected = false;
 
 
 // 画面を切り替える関数
@@ -114,16 +116,16 @@ startExperimentButton.addEventListener("click", async () => {
     experimentConditionText.textContent =
         "実施条件：" + currentCondition;
 
-    // 前回の撮影画像を初期化
-    imageArea.textContent = "撮影画像はまだありません";
 
-    // 条件Aでは撮影画像と撮影ボタンを非表示
+        isTargetSelected = false;
+    // 前回の撮影画像を初期化
+    imageArea.textContent = "画像を取得しています";
+
+    // 条件Aでは撮影画像を非表示
     if (currentCondition === "A") {
         imageSection.classList.add("hidden");
-        captureButton.classList.add("hidden");
     } else {
         imageSection.classList.remove("hidden");
-        captureButton.classList.remove("hidden");
     }
 
     showScreen(experimentScreen);
@@ -134,17 +136,40 @@ startExperimentButton.addEventListener("click", async () => {
     } catch (error) {
         console.error("映像の再生に失敗しました:", error);
     }
+
+    // 条件B・Cでは画像を自動取得
+    if (currentCondition === "B" || currentCondition === "C") {
+        captureImage();
+
+        captureTimer = setInterval(() => {
+            captureImage();
+        }, 3000);
+    }
 });
+
 
 
 // 実験画面 → 実験終了画面
 endExperimentButton.addEventListener("click", () => {
+
+    // 自動画像取得を停止
+    if (captureTimer !== null) {
+        clearInterval(captureTimer);
+        captureTimer = null;
+    }
+
     showScreen(endScreen);
 });
 
 
 // 実験終了画面 → タイトル画面
 returnToTitleButton.addEventListener("click", () => {
+
+    // 自動画像取得を停止
+    if (captureTimer !== null) {
+        clearInterval(captureTimer);
+        captureTimer = null;
+    }
 
     // カメラを停止
     if (cameraStream) {
@@ -165,14 +190,16 @@ returnToTitleButton.addEventListener("click", () => {
     showScreen(titleScreen);
 });
 
-// カメラ映像を撮影して静止画として表示
-captureButton.addEventListener("click", () => {
+
+
+// カメラ映像を自動取得して静止画として表示
+
+function captureImage() {
 
     if (
         !experimentCamera.videoWidth ||
         !experimentCamera.videoHeight
     ) {
-        alert("カメラ映像の準備ができていません。");
         return;
     }
 
@@ -184,7 +211,6 @@ captureButton.addEventListener("click", () => {
 
     const context = canvas.getContext("2d");
 
-    // 現在のカメラ映像をCanvasに描画
     context.drawImage(
         experimentCamera,
         0,
@@ -193,16 +219,145 @@ captureButton.addEventListener("click", () => {
         canvas.height
     );
 
-    // Canvasから画像データを取得
     const imageData = canvas.toDataURL("image/jpeg", 0.9);
 
-    // 撮影画像を表示
+    // 画像と枠を重ねる領域
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "relative";
+    wrapper.style.width = "100%";
+    wrapper.style.height = "100%";
+
+    // 取得画像
     const capturedImage = document.createElement("img");
 
-    capturedImage.src = imageData;
-    capturedImage.alt = "撮影画像";
+    capturedImage.alt = "自動取得画像";
     capturedImage.style.width = "100%";
+    capturedImage.style.height = "100%";
+    capturedImage.style.objectFit = "contain";
     capturedImage.style.display = "block";
 
-    imageArea.replaceChildren(capturedImage);
-});
+    // 強調表示用の枠
+    const highlightBox = document.createElement("div");
+
+    highlightBox.style.position = "absolute";
+    highlightBox.style.boxSizing = "border-box";
+    highlightBox.style.border = "3px solid";
+    highlightBox.style.cursor = "pointer";
+
+    // 選択状態に応じて枠の色を設定
+    function updateBoxStyle() {
+        if (isTargetSelected) {
+            highlightBox.style.borderColor = "blue";
+            highlightBox.style.backgroundColor =
+                "rgba(0, 0, 255, 0.20)";
+        } else {
+            highlightBox.style.borderColor = "red";
+            highlightBox.style.backgroundColor =
+                "rgba(255, 0, 0, 0.15)";
+        }
+    }
+
+    // 枠をタップしたときの処理
+    highlightBox.addEventListener("click", () => {
+        isTargetSelected = !isTargetSelected;
+        updateBoxStyle();
+
+        // 条件Cで選択された場合だけ矢印を表示
+        updateTargetArrow();
+    });
+
+    updateBoxStyle();
+
+    wrapper.append(capturedImage, highlightBox);
+    imageArea.replaceChildren(wrapper);
+
+    // 仮の強調位置
+    const target = {
+        x: 0.35,
+        y: 0.30,
+        width: 0.25,
+        height: 0.30
+    };
+
+    // 上部のカメラ映像に矢印を表示
+    function updateTargetArrow() {
+
+        // 条件Cかつ枠が選択されている場合のみ表示
+        if (currentCondition !== "C" || !isTargetSelected) {
+            targetArrow.classList.add("hidden");
+            return;
+        }
+
+        const videoWidth = experimentCamera.videoWidth;
+        const videoHeight = experimentCamera.videoHeight;
+
+        const displayWidth = experimentCamera.clientWidth;
+        const displayHeight = experimentCamera.clientHeight;
+
+        if (!videoWidth || !videoHeight ||
+            !displayWidth || !displayHeight) {
+            return;
+        }
+
+        // object-fit: contain に合わせて表示サイズを計算
+        const scale = Math.min(
+            displayWidth / videoWidth,
+            displayHeight / videoHeight
+        );
+
+        const actualWidth = videoWidth * scale;
+        const actualHeight = videoHeight * scale;
+
+        const offsetX = (displayWidth - actualWidth) / 2;
+        const offsetY = (displayHeight - actualHeight) / 2;
+
+        // 枠の中央位置を計算
+        const x = offsetX +
+            (target.x + target.width / 2) * actualWidth;
+
+        const y = offsetY +
+            (target.y + target.height / 2) * actualHeight;
+
+        targetArrow.style.left = `${x}px`;
+        targetArrow.style.top = `${y}px`;
+
+        targetArrow.classList.remove("hidden");
+    }
+
+    // 画像の読み込み完了後に枠の位置を設定
+    capturedImage.onload = () => {
+
+        const scale = Math.min(
+            wrapper.clientWidth / capturedImage.naturalWidth,
+            wrapper.clientHeight / capturedImage.naturalHeight
+        );
+
+        const displayedWidth =
+            capturedImage.naturalWidth * scale;
+
+        const displayedHeight =
+            capturedImage.naturalHeight * scale;
+
+        const offsetX =
+            (wrapper.clientWidth - displayedWidth) / 2;
+
+        const offsetY =
+            (wrapper.clientHeight - displayedHeight) / 2;
+
+        highlightBox.style.left =
+            `${offsetX + target.x * displayedWidth}px`;
+
+        highlightBox.style.top =
+            `${offsetY + target.y * displayedHeight}px`;
+
+        highlightBox.style.width =
+            `${target.width * displayedWidth}px`;
+
+        highlightBox.style.height =
+            `${target.height * displayedHeight}px`;
+
+        updateTargetArrow();
+    };
+
+    capturedImage.src = imageData;
+}

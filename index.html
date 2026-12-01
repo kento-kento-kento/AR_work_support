@@ -61,10 +61,12 @@
             
             <section class="camera-section">
                 <h3>実物映像</h3>
-                <video id="experiment-camera" autoplay playsinline muted></video>
-            </section>
 
-            <button id="capture-image">撮影</button>
+                <div id="camera-display">
+                    <video id="experiment-camera" autoplay playsinline muted></video>
+                    <div id="target-arrow" class="hidden">▼</div>
+                </div>
+            </section>
 
             <section class="image-section" id="image-section">
                 <h3>撮影画像</h3>
