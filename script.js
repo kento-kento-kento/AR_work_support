@@ -233,7 +233,7 @@ function captureImage() {
     capturedImage.alt = "自動取得画像";
     capturedImage.style.width = "100%";
     capturedImage.style.height = "100%";
-    capturedImage.style.objectFit = "contain";
+    capturedImage.style.objectFit = "cover";
     capturedImage.style.display = "block";
 
     // 強調表示用の枠
@@ -300,10 +300,7 @@ function captureImage() {
         }
 
         // object-fit: contain に合わせて表示サイズを計算
-        const scale = Math.min(
-            displayWidth / videoWidth,
-            displayHeight / videoHeight
-        );
+        const scale = Math.max(displayWidth / videoWidth, displayHeight / videoHeight);
 
         const actualWidth = videoWidth * scale;
         const actualHeight = videoHeight * scale;
@@ -327,7 +324,7 @@ function captureImage() {
     // 画像の読み込み完了後に枠の位置を設定
     capturedImage.onload = () => {
 
-        const scale = Math.min(
+        const scale = Math.max(
             wrapper.clientWidth / capturedImage.naturalWidth,
             wrapper.clientHeight / capturedImage.naturalHeight
         );
