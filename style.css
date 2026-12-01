@@ -161,6 +161,7 @@ button {
     padding: 5px;
     display: flex;
     flex-direction: column;
+    align-items: center;
     overflow: hidden;
 }
 
@@ -182,9 +183,12 @@ button {
 
 /* 撮影画像 */
 #experiment-screen #image-area {
-    flex: 1;
-    min-height: 0;
+    flex: none;
     height: 100%;
+    width: auto;
+    aspect-ratio: 1 / 1;
+    max-width: 100%;
+    min-height: 0;
     overflow: hidden;
 }
 
@@ -210,9 +214,12 @@ button {
 /* カメラ映像と矢印の重ね合わせ領域 */
 #camera-display {
     position: relative;
-    flex: 1;
+    flex: none;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 1 / 1;
+    max-width: 100%;
     min-height: 0;
-    width: 100%;
     overflow: hidden;
 }
 
