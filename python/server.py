@@ -61,8 +61,8 @@ async def upload_image(file: UploadFile = File(...)):
     for contour in contours:
         area = cv2.contourArea(contour)
 
-        # 認識する面積の閾値を設定
-        if area < 250:
+        # 認識する面積の範囲を設定
+        if area < 350 or area > 2000:
             continue
 
         x, y, w, h = cv2.boundingRect(contour)
