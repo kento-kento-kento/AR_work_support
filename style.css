@@ -8,38 +8,95 @@ body {
     padding: 16px;
     font-family: sans-serif;
     background-color: #f5f5f5;
-}
-
-h1 {
-    font-size: 22px;
-    text-align: center;
+    color: #222;
 }
 
 main {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
 }
 
-.camera-section,
-.image-section {
-    background-color: white;
-    padding: 10px;
-    border-radius: 8px;
+/* 画面の表示・非表示 */
+.screen {
+    width: 100%;
+}
+
+.hidden {
+    display: none;
+}
+
+/* 見出し */
+h1 {
+    font-size: 24px;
+    text-align: center;
+    margin-top: 80px;
 }
 
 h2 {
+    font-size: 20px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+h3 {
     font-size: 16px;
     margin-top: 0;
 }
 
-video {
-    width: 100%;
-    display: block;
-    background-color: black;
-    border-radius: 6px;
+/* 説明文 */
+p {
+    text-align: center;
+    line-height: 1.6;
 }
 
+/* ボタン */
+button {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 15px 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2878d0;
+    color: white;
+    cursor: pointer;
+}
+
+button:disabled {
+    background-color: #aaaaaa;
+    cursor: not-allowed;
+}
+
+/* 条件選択ボタン */
+.condition-button {
+    background-color: white;
+    color: #222;
+    border: 1px solid #cccccc;
+    text-align: left;
+}
+
+/* カメラ映像 */
+video {
+    display: block;
+    width: 100%;
+    background-color: black;
+    border-radius: 6px;
+    margin-top: 12px;
+}
+
+/* 実験画面 */
+.camera-section,
+.image-section {
+    background-color: white;
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+}
+
+/* 撮影画像表示領域 */
 #image-area {
     min-height: 120px;
     display: flex;
@@ -50,10 +107,7 @@ video {
     color: #666666;
 }
 
-button {
-    display: block;
-    width: 100%;
-    margin-top: 16px;
-    padding: 14px;
-    font-size: 16px;
+/* 実験終了画面 */
+#end-screen h2 {
+    margin-top: 100px;
 }

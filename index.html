@@ -8,23 +8,83 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>AR作業支援システム</h1>
 
     <main>
-        <section class="camera-section">
-            <h2>実物映像</h2>
+
+        <!-- 画面1：タイトル -->
+        <section id="title-screen" class="screen">
+            <h1>AR作業支援システム</h1>
+            <p>実験用アプリケーション</p>
+            <button id="go-to-condition">実験を開始</button>
+        </section>
+
+        <!-- 画面2：条件選択 -->
+        <section id="condition-screen" class="screen hidden">
+            <h2>実験条件の選択</h2>
+
+            <button class="condition-button" data-condition="A">
+                条件A：直接重畳表示
+            </button>
+
+            <button class="condition-button" data-condition="B">
+                条件B：撮影画像上での強調表示
+            </button>
+
+            <button class="condition-button" data-condition="C">
+                条件C：撮影画像＋矢印
+            </button>
+
+            <button id="back-to-title">戻る</button>
+        </section>
+
+        <!-- 画面3：実験準備 -->
+        <section id="preparation-screen" class="screen hidden">
+            <h2>実験準備</h2>
+            <p id="selected-condition"></p>
+
+            <button id="start-camera">カメラを起動</button>
+
+            <button id="back-to-condition">条件選択に戻る</button>
+
             <video id="camera" autoplay playsinline muted></video>
+
+            <button id="start-experiment" disabled>
+                実験を開始
+            </button>
         </section>
 
-        <section class="image-section">
-            <h2>撮影画像</h2>
-            <div id="image-area">
-                撮影画像はまだありません
-            </div>
+        <!-- 画面4：実験 -->
+        <section id="experiment-screen" class="screen hidden">
+            <h2>実験画面</h2>
+            <p id="experiment-condition"></p>
+
+            
+            <section class="camera-section">
+                <h3>実物映像</h3>
+                <video id="experiment-camera" autoplay playsinline muted></video>
+            </section>
+
+            <button id="capture-image">撮影</button>
+
+            <section class="image-section" id="image-section">
+                <h3>撮影画像</h3>
+                <div id="image-area">
+                    撮影画像はまだありません
+                </div>
+            </section>
+
+
+            <button id="end-experiment">実験を終了</button>
         </section>
+
+        <!-- 画面5：実験終了 -->
+        <section id="end-screen" class="screen hidden">
+            <h2>実験終了</h2>
+            <p>実験が終了しました。</p>
+            <button id="return-to-title">タイトルに戻る</button>
+        </section>
+
     </main>
-
-    <button id="start-camera">カメラを起動</button>
 
     <script src="script.js"></script>
 </body>
