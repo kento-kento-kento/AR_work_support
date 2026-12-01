@@ -33,6 +33,34 @@ let captureTimer = null;
 let isTargetSelected = false;
 
 
+// Pythonサーバーに画像を送信
+async function sendImageToPython(blob) {
+    const formData = new FormData();
+
+    formData.append("file", blob, "capture.jpg");
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/upload",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        console.log("Pythonサーバーの応答:", result);
+
+        return result;
+
+    } catch (error) {
+        console.error("Pythonサーバーへの送信に失敗:", error);
+        return null;
+    }
+}
+
+
 // 画面を切り替える関数
 function showScreen(screen) {
     document.querySelectorAll(".screen").forEach((element) => {
@@ -143,7 +171,7 @@ startExperimentButton.addEventListener("click", async () => {
 
         captureTimer = setInterval(() => {
             captureImage();
-        }, 3000);
+        }, 1500); //1500=1.5秒
     }
 });
 
@@ -194,7 +222,7 @@ returnToTitleButton.addEventListener("click", () => {
 
 // カメラ映像を自動取得して静止画として表示
 
-function captureImage() {
+async function captureImage() {
 
     if (
         !experimentCamera.videoWidth ||
@@ -219,6 +247,15 @@ function captureImage() {
         canvas.height
     );
 
+    // 撮影画像をPythonサーバーに送信し、検出結果を受け取る
+    const blob = await new Promise((resolve) => {
+        canvas.toBlob(resolve, "image/jpeg", 0.9);
+    });
+
+    const detectionResult = blob
+        ? await sendImageToPython(blob)
+        : null;
+
     const imageData = canvas.toDataURL("image/jpeg", 0.9);
 
     // 画像と枠を重ねる領域
@@ -238,6 +275,16 @@ function captureImage() {
 
     // 強調表示用の枠
     const highlightBox = document.createElement("div");
+
+    // Pythonによる自動検出枠を表示する領域
+    const detectionLayer = document.createElement("div");
+
+    detectionLayer.style.position = "absolute";
+    detectionLayer.style.left = "0";
+    detectionLayer.style.top = "0";
+    detectionLayer.style.width = "100%";
+    detectionLayer.style.height = "100%";
+    detectionLayer.style.pointerEvents = "none";
 
     highlightBox.style.position = "absolute";
     highlightBox.style.boxSizing = "border-box";
@@ -268,7 +315,11 @@ function captureImage() {
 
     updateBoxStyle();
 
-    wrapper.append(capturedImage, highlightBox);
+    wrapper.append(
+        capturedImage,
+        highlightBox,
+        detectionLayer
+    );
     imageArea.replaceChildren(wrapper);
 
     // 仮の強調位置
@@ -352,6 +403,40 @@ function captureImage() {
 
         highlightBox.style.height =
             `${target.height * displayedHeight}px`;
+
+        // Pythonの検出結果を枠として表示
+        detectionLayer.replaceChildren();
+
+        if (
+            detectionResult &&
+            Array.isArray(detectionResult.boxes)
+        ) {
+            detectionResult.boxes.forEach((box) => {
+
+                const detectionBox = document.createElement("div");
+
+                detectionBox.style.position = "absolute";
+                detectionBox.style.boxSizing = "border-box";
+                detectionBox.style.border = "3px solid lime";
+                detectionBox.style.backgroundColor =
+                    "rgba(0, 255, 0, 0.10)";
+
+                // Pythonから返された座標を表示座標に変換
+                detectionBox.style.left =
+                    `${offsetX + (box.x / capturedImage.naturalWidth) * displayedWidth}px`;
+
+                detectionBox.style.top =
+                    `${offsetY + (box.y / capturedImage.naturalHeight) * displayedHeight}px`;
+
+                detectionBox.style.width =
+                    `${(box.width / capturedImage.naturalWidth) * displayedWidth}px`;
+
+                detectionBox.style.height =
+                    `${(box.height / capturedImage.naturalHeight) * displayedHeight}px`;
+
+                detectionLayer.appendChild(detectionBox);
+            });
+        }
 
         updateTargetArrow();
     };
