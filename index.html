@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR作業支援システム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>AR作業支援システム</h1>
+
+    <main>
+        <section class="camera-section">
+            <h2>実物映像</h2>
+            <video id="camera" autoplay playsinline muted></video>
+        </section>
+
+        <section class="image-section">
+            <h2>撮影画像</h2>
+            <div id="image-area">
+                撮影画像はまだありません
+            </div>
+        </section>
+    </main>
+
+    <button id="start-camera">カメラを起動</button>
+
+    <script src="script.js"></script>
+</body>
+</html>
