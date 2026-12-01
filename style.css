@@ -130,7 +130,6 @@ button {
     height: calc(100dvh - 32px);
     display: grid;
     grid-template-rows:
-        28px
         minmax(0, 1fr)
         minmax(0, 1fr)
         36px;
@@ -181,19 +180,12 @@ button {
     margin: 0;
 }
 
-/* 撮影画像表示領域 */
+/* 撮影画像 */
 #experiment-screen #image-area {
     flex: 1;
     min-height: 0;
     height: 100%;
     overflow: hidden;
-}
-
-/* 撮影画像 */
-#experiment-screen #image-area img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
 }
 
 /* 撮影ボタン */
@@ -229,7 +221,6 @@ button {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    aspect-ratio: 1 / 1;
     margin: 0;
 }
 
