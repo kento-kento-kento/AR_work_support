@@ -26,11 +26,12 @@ const experimentCamera = document.getElementById("experiment-camera");
 const imageSection = document.getElementById("image-section");
 const imageArea = document.getElementById("image-area");
 const targetArrow = document.getElementById("target-arrow");
+const resumeRecognitionButton = document.getElementById("resume-recognition");
 
 let currentCondition = null;
 let cameraStream = null;
 let captureTimer = null;
-let isTargetSelected = false;
+let selectedTarget = null;
 
 
 // Pythonサーバーに画像を送信
@@ -145,7 +146,7 @@ startExperimentButton.addEventListener("click", async () => {
         "実施条件：" + currentCondition;
 
 
-        isTargetSelected = false;
+        selectedTarget = null;
     // 前回の撮影画像を初期化
     imageArea.textContent = "画像を取得しています";
 
@@ -273,9 +274,6 @@ async function captureImage() {
     capturedImage.style.objectFit = "cover";
     capturedImage.style.display = "block";
 
-    // 強調表示用の枠
-    const highlightBox = document.createElement("div");
-
     // Pythonによる自動検出枠を表示する領域
     const detectionLayer = document.createElement("div");
 
@@ -286,38 +284,9 @@ async function captureImage() {
     detectionLayer.style.height = "100%";
     detectionLayer.style.pointerEvents = "none";
 
-    highlightBox.style.position = "absolute";
-    highlightBox.style.boxSizing = "border-box";
-    highlightBox.style.border = "3px solid";
-    highlightBox.style.cursor = "pointer";
-
-    // 選択状態に応じて枠の色を設定
-    function updateBoxStyle() {
-        if (isTargetSelected) {
-            highlightBox.style.borderColor = "blue";
-            highlightBox.style.backgroundColor =
-                "rgba(0, 0, 255, 0.20)";
-        } else {
-            highlightBox.style.borderColor = "red";
-            highlightBox.style.backgroundColor =
-                "rgba(255, 0, 0, 0.15)";
-        }
-    }
-
-    // 枠をタップしたときの処理
-    highlightBox.addEventListener("click", () => {
-        isTargetSelected = !isTargetSelected;
-        updateBoxStyle();
-
-        // 条件Cで選択された場合だけ矢印を表示
-        updateTargetArrow();
-    });
-
-    updateBoxStyle();
 
     wrapper.append(
         capturedImage,
-        highlightBox,
         detectionLayer
     );
     imageArea.replaceChildren(wrapper);
@@ -329,48 +298,6 @@ async function captureImage() {
         width: 0.25,
         height: 0.30
     };
-
-    // 上部のカメラ映像に矢印を表示
-    function updateTargetArrow() {
-
-        // 条件Cかつ枠が選択されている場合のみ表示
-        if (currentCondition !== "C" || !isTargetSelected) {
-            targetArrow.classList.add("hidden");
-            return;
-        }
-
-        const videoWidth = experimentCamera.videoWidth;
-        const videoHeight = experimentCamera.videoHeight;
-
-        const displayWidth = experimentCamera.clientWidth;
-        const displayHeight = experimentCamera.clientHeight;
-
-        if (!videoWidth || !videoHeight ||
-            !displayWidth || !displayHeight) {
-            return;
-        }
-
-        // object-fit: contain に合わせて表示サイズを計算
-        const scale = Math.max(displayWidth / videoWidth, displayHeight / videoHeight);
-
-        const actualWidth = videoWidth * scale;
-        const actualHeight = videoHeight * scale;
-
-        const offsetX = (displayWidth - actualWidth) / 2;
-        const offsetY = (displayHeight - actualHeight) / 2;
-
-        // 枠の中央位置を計算
-        const x = offsetX +
-            (target.x + target.width / 2) * actualWidth;
-
-        const y = offsetY +
-            (target.y + target.height / 2) * actualHeight;
-
-        targetArrow.style.left = `${x}px`;
-        targetArrow.style.top = `${y}px`;
-
-        targetArrow.classList.remove("hidden");
-    }
 
     // 画像の読み込み完了後に枠の位置を設定
     capturedImage.onload = () => {
@@ -392,18 +319,6 @@ async function captureImage() {
         const offsetY =
             (wrapper.clientHeight - displayedHeight) / 2;
 
-        highlightBox.style.left =
-            `${offsetX + target.x * displayedWidth}px`;
-
-        highlightBox.style.top =
-            `${offsetY + target.y * displayedHeight}px`;
-
-        highlightBox.style.width =
-            `${target.width * displayedWidth}px`;
-
-        highlightBox.style.height =
-            `${target.height * displayedHeight}px`;
-
         // Pythonの検出結果を枠として表示
         detectionLayer.replaceChildren();
 
@@ -420,6 +335,42 @@ async function captureImage() {
                 detectionBox.style.border = "3px solid lime";
                 detectionBox.style.backgroundColor =
                     "rgba(0, 255, 0, 0.10)";
+
+                detectionBox.style.cursor = "pointer";
+                detectionBox.style.pointerEvents = "auto";
+
+                // 緑色の枠をタップしたときの処理
+                detectionBox.addEventListener("click", () => {
+
+                    // 既に選択中なら何もしない
+                    if (selectedTarget) {
+                        return;
+                    }
+
+                    // 選択した枠の位置を保存
+                    selectedTarget = {
+                        x: box.x / capturedImage.naturalWidth,
+                        y: box.y / capturedImage.naturalHeight,
+                        width: box.width / capturedImage.naturalWidth,
+                        height: box.height / capturedImage.naturalHeight
+                    };
+
+                    // 画像の自動更新を停止
+                    clearInterval(captureTimer);
+
+                    resumeRecognitionButton.classList.remove("hidden");
+
+                    // 選択状態を枠の色に反映
+                    detectionLayer.querySelectorAll("div").forEach((element) => {
+                        element.style.borderColor = "lime";
+                        element.style.backgroundColor = "rgba(0, 255, 0, 0.10)";
+                    });
+
+                    detectionBox.style.borderColor = "blue";
+                    detectionBox.style.backgroundColor = "rgba(0, 0, 255, 0.20)";
+
+                    updateTargetArrow();
+                });
 
                 // Pythonから返された座標を表示座標に変換
                 detectionBox.style.left =
@@ -443,3 +394,66 @@ async function captureImage() {
 
     capturedImage.src = imageData;
 }
+
+// 上部のカメラ映像に矢印を表示
+function updateTargetArrow() {
+
+    // 条件Cかつ枠が選択されている場合のみ表示
+    if (currentCondition !== "C" || !selectedTarget) {
+        targetArrow.classList.add("hidden");
+        return;
+    }
+
+    const videoWidth = experimentCamera.videoWidth;
+    const videoHeight = experimentCamera.videoHeight;
+
+    const displayWidth = experimentCamera.clientWidth;
+    const displayHeight = experimentCamera.clientHeight;
+
+    if (!videoWidth || !videoHeight ||
+        !displayWidth || !displayHeight) {
+        return;
+    }
+
+    // object-fit: contain に合わせて表示サイズを計算
+    const scale = Math.max(displayWidth / videoWidth, displayHeight / videoHeight);
+
+    const actualWidth = videoWidth * scale;
+    const actualHeight = videoHeight * scale;
+
+    const offsetX = (displayWidth - actualWidth) / 2;
+    const offsetY = (displayHeight - actualHeight) / 2;
+
+    // 枠の中央位置を計算
+    const x = offsetX +
+        (selectedTarget.x + selectedTarget.width / 2) * actualWidth;
+
+    const y = offsetY +
+        (selectedTarget.y + selectedTarget.height / 2) * actualHeight;
+
+    targetArrow.style.left = `${x}px`;
+    targetArrow.style.top = `${y}px`;
+
+    targetArrow.classList.remove("hidden");
+}
+
+// 認識再開ボタン
+resumeRecognitionButton.addEventListener("click", () => {
+
+    // 選択状態を解除
+    selectedTarget = null;
+
+    // 矢印を消す
+    updateTargetArrow();
+
+    // 再開ボタンを非表示
+    resumeRecognitionButton.classList.add("hidden");
+
+    // 画像をすぐに再取得
+    captureImage();
+
+    // 1.5秒間隔で自動取得を再開
+    captureTimer = setInterval(() => {
+        captureImage();
+    }, 1500);
+});

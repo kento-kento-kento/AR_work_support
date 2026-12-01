@@ -251,3 +251,20 @@ button {
         0 0 5px black;
     pointer-events: none;
 }
+
+/* 実験画面下部のボタン配置 */
+.experiment-controls {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin-top: 15px;
+}
+
+/* 再開・終了ボタン */
+.experiment-controls button {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    padding: 15px 8px;
+    font-size: 16px;
+}
