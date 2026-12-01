@@ -5,7 +5,7 @@
 
 body {
     margin: 0;
-    padding: 16px;
+    padding: 4px;
     font-family: sans-serif;
     background-color: #f5f5f5;
     color: #222;
@@ -127,13 +127,13 @@ button {
 
 /* 実験画面全体 */
 #experiment-screen {
-    height: calc(100dvh - 32px);
+    height: calc(100dvh - 8px);
     display: grid;
     grid-template-rows:
         minmax(0, 1fr)
         minmax(0, 1fr)
         36px;
-    gap: 5px;
+    gap: 3px;
     overflow: hidden;
 }
 
@@ -156,19 +156,31 @@ button {
 /* 実物映像・撮影画像の領域 */
 #experiment-screen .camera-section,
 #experiment-screen .image-section {
+    position: relative;
     min-height: 0;
     margin: 0;
-    padding: 5px;
+    padding: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     overflow: hidden;
 }
 
 /* 各領域の見出し */
 #experiment-screen h3 {
-    font-size: 13px;
-    margin: 0 0 4px;
+    position: absolute;
+    z-index: 3;
+    top: 6px;
+    left: 6px;
+    margin: 0;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: normal;
+    color: white;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-radius: 4px;
+    pointer-events: none;
 }
 
 /* カメラ映像 */
